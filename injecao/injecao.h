@@ -3,4 +3,6 @@
 
 void my_sleep(void);
 
+void was_injected(void);
+
 #endif

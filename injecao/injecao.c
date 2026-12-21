@@ -16,3 +16,7 @@ void my_sleep() {
     printf("Codigo injectado com sucesso. Contador atual: %llu\n", contador_atual);
     Sleep(5000);
 }
+
+void was_injected() {
+    printf("O codigo foi injetado com sucesso.\n");
+}
