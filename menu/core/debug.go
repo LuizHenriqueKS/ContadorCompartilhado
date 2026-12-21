@@ -415,3 +415,35 @@ func CreateRemoteThread(process Process, startAddress Address) uintptr {
 	}
 	return thread
 }
+
+func CreateRemoteThreadWithStrParam(process Process, startAddress Address, param string) uintptr {
+	h := dbgOpenProcess(process.PID)
+	if h == 0 {
+		return 0
+	}
+	defer dbgCloseHandle(h)
+
+	data := append([]byte(param), 0)
+	remoteParam, _, _ := procDbgVirtualAllocEx.Call(h, 0, uintptr(len(data)), dbgMemCommitReserve, dbgPageReadWrite)
+	if remoteParam == 0 || remoteParam == ^uintptr(0) {
+		return 0
+	}
+
+	var written uintptr
+	ok, _, _ := procDbgWriteProcessMemory.Call(h, remoteParam, uintptr(unsafe.Pointer(&data[0])), uintptr(len(data)), uintptr(unsafe.Pointer(&written)))
+	if ok == 0 || written != uintptr(len(data)) {
+		procDbgVirtualFreeEx.Call(h, remoteParam, 0, dbgMemRelease)
+		return 0
+	}
+
+	thread, _, _ := procDbgCreateRemoteThread.Call(h, 0, 0, startAddress.Value, remoteParam, 0, 0)
+	if thread == 0 || thread == ^uintptr(0) {
+		procDbgVirtualFreeEx.Call(h, remoteParam, 0, dbgMemRelease)
+		return 0
+	}
+
+	procDbgWaitForSingleObject.Call(thread, dbgInfiniteWait)
+	procDbgCloseHandle.Call(thread)
+	procDbgVirtualFreeEx.Call(h, remoteParam, 0, dbgMemRelease)
+	return thread
+}

@@ -66,11 +66,10 @@ func InjectMyMsgDLL(counterProcess core.Process) error {
 }
 
 func PrintMyMsg(counterProcess core.Process, msg string) {
-	saveTmpTextFile("contador_msg.txt", msg)
 	dllName := "mymsg.dll"
 	dll := core.GetProcessDLL(counterProcess, dllName)
 	printMyMsgAddress := core.GetDLLFunctionAddress(counterProcess, dll, "printMyMsg")
-	core.CreateRemoteThread(counterProcess, printMyMsgAddress)
+	core.CreateRemoteThreadWithStrParam(counterProcess, printMyMsgAddress, msg)
 }
 
 func getMyMsgDllPathAbs() (string, error) {
@@ -84,11 +83,6 @@ func getMyMsgDllPathAbs() (string, error) {
 		}
 	}
 	return dllPathAbs, nil
-}
-
-func saveTmpTextFile(filename, content string) error {
-	absPath := os.TempDir() + "\\" + filename
-	return os.WriteFile(absPath, []byte(content), 0644)
 }
 
 func fileExists(path string) bool {
