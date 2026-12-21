@@ -6,6 +6,7 @@ import (
 	"strings"
 	"sync"
 	"syscall"
+	"time"
 	"unsafe"
 )
 
@@ -160,8 +161,8 @@ func debugLoop(state *breakpointState, callback func(ctx BreakpointContext)) {
 		var evt dbgDebugEvent
 		ret, _, _ := procDbgWaitForDebugEvent.Call(uintptr(unsafe.Pointer(&evt)), dbgInfinite)
 		if ret == 0 {
-			detach(state)
-			return
+			time.Sleep(time.Millisecond * 100)
+			continue
 		}
 
 		switch evt.DebugEventCode {

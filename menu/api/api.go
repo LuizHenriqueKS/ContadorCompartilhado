@@ -17,8 +17,8 @@ func GetCounterValueAddress(counterProcess core.Process) (counterValueAddress co
 	counterValueAddress = core.Address{}
 	core.AddBreakpoint(counterProcess, sleepAddress, func(ctx core.BreakpointContext) {
 		counterValueAddress = core.Address{Value: ctx.RBP.Value - 0x8}
-		core.ContinueBreakpoint(ctx)
 		core.RemoveBreakpoint(counterProcess, sleepAddress)
+		core.ContinueBreakpoint(ctx)
 	})
 	for counterValueAddress == (core.Address{}) {
 		time.Sleep(1 * time.Second)
